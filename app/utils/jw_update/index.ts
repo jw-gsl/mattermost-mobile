@@ -2,22 +2,21 @@
 // See LICENSE.txt for license information.
 
 import * as Application from 'expo-application';
-import * as Crypto from 'expo-crypto';
 import {File, Paths} from 'expo-file-system';
 import * as IntentLauncher from 'expo-intent-launcher';
 import {Alert, Platform} from 'react-native';
 
 import {logDebug, logWarning} from '@utils/log';
 
+import {sha256BlobInChunks} from './hash';
 import {getJWUpdate, type JWUpdateManifest} from './manifest';
 
 async function downloadAndInstall(update: JWUpdateManifest) {
     try {
         const target = new File(Paths.cache, `mattermost-jw-${update.versionCode}.apk`);
         const downloaded = await File.downloadFileAsync(update.apkUrl, target, {idempotent: true});
-        const base64 = await downloaded.base64();
-        const actualHash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, base64);
-        if (actualHash.toLowerCase() !== update.sha256Base64.toLowerCase()) {
+        const actualHash = await sha256BlobInChunks(downloaded);
+        if (actualHash.toLowerCase() !== update.sha256.toLowerCase()) {
             downloaded.delete();
             throw new Error('The downloaded APK failed its integrity check');
         }

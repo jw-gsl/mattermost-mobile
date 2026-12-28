@@ -58,7 +58,7 @@ jobs:
 
       - name: Run focused verification
         run: |
-          npm test -- app/utils/user/index.test.ts app/components/profile_picture/image.test.tsx app/database/operator/server_data_operator/transformers/user.test.ts app/utils/jw_update/manifest.test.ts
+          npm test -- app/utils/user/index.test.ts app/components/profile_picture/image.test.tsx app/database/operator/server_data_operator/transformers/user.test.ts app/utils/jw_update/manifest.test.ts app/utils/jw_update/hash.test.ts
           npm run tsc
 
       - name: Prepare release metadata
