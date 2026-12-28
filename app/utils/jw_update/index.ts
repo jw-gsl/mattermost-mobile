@@ -3,7 +3,7 @@
 
 import * as Application from 'expo-application';
 import * as Crypto from 'expo-crypto';
-import * as FileSystem from 'expo-file-system/legacy';
+import {File, Paths} from 'expo-file-system';
 import * as IntentLauncher from 'expo-intent-launcher';
 import {Alert, Platform} from 'react-native';
 
@@ -13,21 +13,16 @@ import {getJWUpdate, type JWUpdateManifest} from './manifest';
 
 async function downloadAndInstall(update: JWUpdateManifest) {
     try {
-        if (!FileSystem.cacheDirectory) {
-            throw new Error('No writable cache directory');
-        }
-        const target = `${FileSystem.cacheDirectory}mattermost-jw-${update.versionCode}.apk`;
-        await FileSystem.deleteAsync(target, {idempotent: true});
-        const downloaded = await FileSystem.downloadAsync(update.apkUrl, target);
-        const base64 = await FileSystem.readAsStringAsync(downloaded.uri, {encoding: FileSystem.EncodingType.Base64});
+        const target = new File(Paths.cache, `mattermost-jw-${update.versionCode}.apk`);
+        const downloaded = await File.downloadFileAsync(update.apkUrl, target, {idempotent: true});
+        const base64 = await downloaded.base64();
         const actualHash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, base64);
         if (actualHash.toLowerCase() !== update.sha256Base64.toLowerCase()) {
-            await FileSystem.deleteAsync(downloaded.uri, {idempotent: true});
+            downloaded.delete();
             throw new Error('The downloaded APK failed its integrity check');
         }
-        const contentUri = await FileSystem.getContentUriAsync(downloaded.uri);
         await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {
-            data: contentUri,
+            data: downloaded.contentUri,
             type: 'application/vnd.android.package-archive',
             flags: 1 | 0x10000000,
         });
