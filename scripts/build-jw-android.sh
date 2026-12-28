@@ -28,5 +28,13 @@ export GRADLE_OPTS="${GRADLE_OPTS:--Dorg.gradle.daemon=false -Dorg.gradle.jvmarg
 export NODE_ENV=production
 
 cd android
-./gradlew :app:assembleRelease -PreactNativeArchitectures="${1:-arm64-v8a}"
+GRADLE_ARGS=(:app:assembleRelease "-PreactNativeArchitectures=${1:-arm64-v8a}")
+if [ -n "${JW_VERSION_CODE:-}" ]; then GRADLE_ARGS+=("-PjwVersionCode=$JW_VERSION_CODE"); fi
+if [ -n "${JW_VERSION_NAME:-}" ]; then GRADLE_ARGS+=("-PjwVersionName=$JW_VERSION_NAME"); fi
+if [ -n "${JW_ANDROID_KEYSTORE:-}" ]; then
+  GRADLE_ARGS+=("-PMATTERMOST_RELEASE_STORE_FILE=$JW_ANDROID_KEYSTORE")
+  GRADLE_ARGS+=("-PMATTERMOST_RELEASE_PASSWORD=$JW_ANDROID_KEYSTORE_PASSWORD")
+  GRADLE_ARGS+=("-PMATTERMOST_RELEASE_KEY_ALIAS=${JW_ANDROID_KEY_ALIAS:-mattermost-jw}")
+fi
+./gradlew "${GRADLE_ARGS[@]}"
 echo "APK: $ROOT/android/app/build/outputs/apk/release/app-release.apk"

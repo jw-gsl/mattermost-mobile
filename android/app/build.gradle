@@ -141,8 +141,8 @@ android {
         applicationId "dev.jameswhiting.mattermost"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 849
-        versionName "2.47.0"
+        versionCode Integer.parseInt(project.findProperty("jwVersionCode")?.toString() ?: "849")
+        versionName project.findProperty("jwVersionName")?.toString() ?: "2.47.0"
         testBuildType System.getProperty('testBuildType', 'debug')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
