@@ -87,6 +87,11 @@ export async function initialize() {
     CallsNative.init();
 
     PushNotifications.init(serverCredentials.length > 0);
+
+    // Check our signed JW release feed without delaying app startup.
+    setTimeout(() => {
+        import('@utils/jw_update').then(({checkForJWUpdate}) => checkForJWUpdate());
+    }, 8000);
 }
 
 export function cleanup() {

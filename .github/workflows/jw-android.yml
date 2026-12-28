@@ -57,7 +57,7 @@ jobs:
 
       - name: Run focused verification
         run: |
-          npm test -- app/utils/user/index.test.ts app/components/profile_picture/image.test.tsx app/database/operator/server_data_operator/transformers/user.test.ts
+          npm test -- app/utils/user/index.test.ts app/components/profile_picture/image.test.tsx app/database/operator/server_data_operator/transformers/user.test.ts app/utils/jw_update/manifest.test.ts
           npm run tsc
 
       - name: Prepare release metadata
@@ -107,6 +107,7 @@ jobs:
               'packageName': 'dev.jameswhiting.mattermost',
               'apkUrl': f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/latest/download/mattermost-jw.apk",
               'sha256': hashlib.sha256(apk.read_bytes()).hexdigest(),
+              'sha256Base64': hashlib.sha256(__import__('base64').b64encode(apk.read_bytes())).hexdigest(),
           }
           Path('update.json').write_text(json.dumps(update, indent=2) + '\n')
           PY

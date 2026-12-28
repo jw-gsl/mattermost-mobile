@@ -34,12 +34,12 @@ APK: `android/app/build/outputs/apk/release/app-release.apk`.
 `.github/workflows/jw-android.yml` runs on demand, on pushes to `jw-android`, and daily. Scheduled runs merge `upstream/main`, run focused tests and TypeScript, build the arm64 APK with the dedicated JW signing key, and publish a GitHub release containing:
 
 - `mattermost-jw.apk`
-- `update.json` with `versionCode`, `versionName`, `packageName`, `apkUrl` and `sha256`
+- `update.json` with `versionCode`, `versionName`, `packageName`, `apkUrl`, `sha256` and `sha256Base64`
 
 The fixed update-feed URL is:
 
 `https://github.com/jw-gsl/mattermost-mobile/releases/latest/download/update.json`
 
-Android still requires the user to approve installation. The app updater should compare `versionCode`, verify the APK SHA-256, download the APK and open the package installer. It cannot install updates silently outside managed/Play Store distribution.
+Eight seconds after startup, Mattermost-JW compares its `versionCode` with this feed. When a newer version exists, it offers to download the APK, verifies its integrity and opens Android's package installer. You must approve installation and may need to allow Mattermost-JW to install unknown apps. Updates cannot install silently outside managed/Play Store distribution.
 
 Keep the signing key backed up. If it changes, existing Mattermost-JW installations cannot upgrade in place.
