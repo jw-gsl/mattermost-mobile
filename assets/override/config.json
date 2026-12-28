@@ -1,0 +1,5 @@
+{
+    "DefaultServerUrl": "http://100.107.171.18:8065",
+    "DefaultServerName": "Dev Team",
+    "AutoSelectServerUrl": true
+}
